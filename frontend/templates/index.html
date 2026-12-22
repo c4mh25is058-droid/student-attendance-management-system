@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>STUDENT ATTENDANCE MANAGEMENT SYSTEM</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='vendor/bootstrap.min.css') }}" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+</head>
+<body class="d-flex flex-column min-vh-100">
+  <!-- Navbar -->
+  <nav class="navbar navbar-expand-lg brand-navbar sticky-top py-3">
+    <div class="container">
+      <a class="brand-logo-wrap" href="/">
+        <span class="brand-icon-box" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M22 10v6M2 10l10-5 10 5-10 5z"/>
+            <path d="M6 12v5c3 3 9 3 12 0v-5"/>
+          </svg>
+        </span>
+        <span class="fs-6">STUDENT ATTENDANCE MANAGEMENT SYSTEM</span>
+      </a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#landingNav">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse justify-content-end" id="landingNav">
+        <ul class="navbar-nav align-items-lg-center gap-lg-2 me-lg-3 mt-3 mt-lg-0">
+          <li class="nav-item"><a class="nav-link fw-medium text-dark" href="#portals">Portals</a></li>
+          <li class="nav-item"><a class="nav-link fw-medium text-dark" href="#features">Features</a></li>
+          <li class="nav-item"><a class="nav-link fw-medium text-dark" href="#howItWorks">How It Works</a></li>
+        </ul>
+        <div class="d-flex flex-column flex-lg-row gap-2 mt-2 mt-lg-0">
+          {% if role == 'teacher' %}
+            <a href="{{ url_for('pages.teacher_dashboard') }}" class="btn btn-primary fw-semibold px-3">Open Teacher Dashboard</a>
+            <a href="{{ url_for('pages.logout_page') }}" class="btn btn-outline-secondary fw-semibold px-3">Logout</a>
+          {% elif role == 'student' %}
+            <a href="{{ url_for('pages.student_dashboard') }}" class="btn btn-primary fw-semibold px-3">Open Student Dashboard</a>
+            <a href="{{ url_for('pages.logout_page') }}" class="btn btn-outline-secondary fw-semibold px-3">Logout</a>
+          {% else %}
+            <a href="{{ url_for('pages.teacher_login') }}" class="btn btn-primary fw-semibold px-3">Teacher Login</a>
+            <a href="{{ url_for('pages.student_login') }}" class="btn btn-outline-primary fw-semibold px-3">Student Login</a>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Hero Section -->
+  <section class="hero-section">
+    <div class="container position-relative" style="z-index: 1;">
+      <div class="row align-items-center g-4">
+        <div class="col-lg-7">
+          <span class="hero-badge mb-3">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
+            </svg>
+            College Academic Attendance Portal
+          </span>
+          <h1 class="display-5 fw-bold mb-3">Student Attendance Management System</h1>
+          <p class="lead mb-4" style="opacity: 0.92;">
+            A complete, easy-to-use attendance portal where teachers manage students, subjects, daily attendance,
+            and analytics—and students instantly view their attendance percentages, subject breakdowns, and history.
+          </p>
+          <div class="d-flex flex-wrap gap-3">
+            <a href="{{ url_for('pages.teacher_login') }}" class="btn btn-light btn-lg fw-semibold text-primary px-4 shadow-sm">
+              Teacher Login Portal
+            </a>
+            <a href="{{ url_for('pages.student_login') }}" class="btn btn-outline-light btn-lg fw-semibold px-4">
+              Student Login Portal
+            </a>
+          </div>
+        </div>
+
+        <div class="col-lg-5">
+          <div class="hero-preview-card">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+              <div>
+                <div class="text-muted small fw-semibold">LIVE DATABASE SUMMARY</div>
+                <div class="fw-bold fs-5 text-primary">System Overview</div>
+              </div>
+              <span class="badge bg-success-subtle text-success px-3 py-2 rounded-pill">Active &amp; Saved</span>
+            </div>
+
+            <div class="row g-2 mb-3">
+              <div class="col-6">
+                <div class="p-3 rounded-3 bg-light border">
+                  <div class="small text-muted fw-semibold">Students</div>
+                  <div class="fs-4 fw-bold text-primary">{{ summary.students }}</div>
+                </div>
+              </div>
+              <div class="col-6">
+                <div class="p-3 rounded-3 bg-light border">
+                  <div class="small text-muted fw-semibold">Subjects</div>
+                  <div class="fs-4 fw-bold text-primary">{{ summary.subjects }}</div>
+                </div>
+              </div>
+              <div class="col-6">
+                <div class="p-3 rounded-3 bg-light border">
+                  <div class="small text-muted fw-semibold">Departments</div>
+                  <div class="fs-4 fw-bold text-dark">{{ summary.departments }}</div>
+                </div>
+              </div>
+              <div class="col-6">
+                <div class="p-3 rounded-3 bg-light border">
+                  <div class="small text-muted fw-semibold">Classes Conducted</div>
+                  <div class="fs-4 fw-bold text-dark">{{ summary.classes_conducted }}</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="p-3 rounded-3 border" style="background: #eff6ff; border-color: #bfdbfe !important;">
+              <div class="d-flex justify-content-between small fw-semibold mb-1">
+                <span>Overall Attendance Rate</span>
+                <span class="text-primary">{{ summary.overall_percentage }}%</span>
+              </div>
+              <div class="att-progress">
+                <div class="att-progress-bar-green h-100" style="width: {{ summary.overall_percentage }}%;"></div>
+              </div>
+              <div class="small text-muted mt-2">
+                Formula: <code>(Present Classes / Total Classes) &times; 100</code> &bull; 75% Shortage Alerts
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Direct Portal Access Cards -->
+  <section id="portals" class="py-5 bg-white border-bottom">
+    <div class="container">
+      <div class="text-center mb-4">
+        <h2 class="fw-bold text-dark">Choose Your Portal</h2>
+        <p class="text-muted mb-0">Direct access for faculty members and students with separate secure logins.</p>
+      </div>
+
+      <div class="row g-4">
+        <!-- Teacher Portal Card -->
+        <div class="col-lg-6">
+          <div class="panel-card h-100 p-4 border-primary-subtle">
+            <div class="d-flex align-items-center gap-3 mb-3">
+              <div class="feature-icon mb-0">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                </svg>
+              </div>
+              <div>
+                <h4 class="fw-bold mb-0 text-dark">Teacher Portal (Admin)</h4>
+                <div class="small text-muted">Full attendance, student &amp; report management</div>
+              </div>
+            </div>
+
+            <ul class="list-unstyled small text-secondary mb-4 d-grid gap-2">
+              <li>&#10003; View Overview KPIs, daily trends, and low-attendance alerts</li>
+              <li>&#10003; Add, edit, search, filter, and delete students &amp; subjects</li>
+              <li>&#10003; Mark daily Present/Absent &amp; correct existing attendance (duplicate-safe)</li>
+              <li>&#10003; View Subject-wise, Individual, Daily, Monthly reports + Export CSV &amp; Print</li>
+            </ul>
+
+            <div class="demo-box mb-3">
+              <div class="fw-semibold text-primary mb-1">Teacher Demo Login</div>
+              <div class="text-muted">Username / Email: <code>teacher1</code> or <code>teacher@college.edu</code> &bull; Password: <code>Password123</code></div>
+            </div>
+
+            <a href="{{ url_for('pages.teacher_login') }}" class="btn btn-primary w-100 fw-semibold py-2">
+              Go to Teacher Login &rarr;
+            </a>
+          </div>
+        </div>
+
+        <!-- Student Portal Card -->
+        <div class="col-lg-6">
+          <div class="panel-card h-100 p-4 border-primary-subtle">
+            <div class="d-flex align-items-center gap-3 mb-3">
+              <div class="feature-icon mb-0">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>
+                </svg>
+              </div>
+              <div>
+                <h4 class="fw-bold mb-0 text-dark">Student Portal (Personal View)</h4>
+                <div class="small text-muted">Read-only personal attendance &amp; subject breakdown</div>
+              </div>
+            </div>
+
+            <ul class="list-unstyled small text-secondary mb-4 d-grid gap-2">
+              <li>&#10003; View personal profile, total classes conducted, attended, and absent</li>
+              <li>&#10003; Automatic Green (&ge;75%) and Red (&lt;75%) status &amp; shortage warnings</li>
+              <li>&#10003; Subject-wise attendance table, progress bars, and visual bar chart</li>
+              <li>&#10003; Filter daily attendance history by subject and date + Print summary</li>
+            </ul>
+
+            <div class="demo-box mb-3">
+              <div class="fw-semibold text-primary mb-1">Student Demo Logins</div>
+              <div class="text-muted">
+                USN (&ge;75%): <code>1CS23CS001</code> &bull; USN (&lt;75%): <code>1CS23CS002</code> &bull; Password: <code>Student123</code>
+              </div>
+            </div>
+
+            <a href="{{ url_for('pages.student_login') }}" class="btn btn-outline-primary w-100 fw-semibold py-2">
+              Go to Student Login &rarr;
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Features Section -->
+  <section id="features" class="py-5">
+    <div class="container">
+      <div class="text-center mb-4">
+        <h2 class="fw-bold text-dark">Key System Capabilities</h2>
+        <p class="text-muted mb-0">Built for clarity, accuracy, and everyday classroom workflow.</p>
+      </div>
+
+      <div class="row g-4">
+        <div class="col-md-6 col-lg-3">
+          <div class="feature-card">
+            <div class="feature-icon">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/>
+              </svg>
+            </div>
+            <h5 class="fw-bold">Student &amp; Subject Directory</h5>
+            <p class="text-muted small mb-0">Add, edit, search, and filter students and subjects across departments and semesters.</p>
+          </div>
+        </div>
+
+        <div class="col-md-6 col-lg-3">
+          <div class="feature-card">
+            <div class="feature-icon">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="3" y="4" width="18" height="18" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/>
+              </svg>
+            </div>
+            <h5 class="fw-bold">Duplicate-Proof Marking</h5>
+            <p class="text-muted small mb-0">Prevents duplicate records per student, subject, and date while allowing validated corrections.</p>
+          </div>
+        </div>
+
+        <div class="col-md-6 col-lg-3">
+          <div class="feature-card">
+            <div class="feature-icon">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/>
+              </svg>
+            </div>
+            <h5 class="fw-bold">Charts, CSV &amp; Print</h5>
+            <p class="text-muted small mb-0">Visual attendance trends, subject breakdown charts, one-click CSV export, and clean printouts.</p>
+          </div>
+        </div>
+
+        <div class="col-md-6 col-lg-3">
+          <div class="feature-card">
+            <div class="feature-icon">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+              </svg>
+            </div>
+            <h5 class="fw-bold">Role-Protected Access</h5>
+            <p class="text-muted small mb-0">Hashed passwords, protected dashboards, and strict read-only isolation for students.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- How It Works -->
+  <section id="howItWorks" class="py-5 bg-white border-top">
+    <div class="container">
+      <div class="text-center mb-4">
+        <h2 class="fw-bold text-dark">How It Works</h2>
+      </div>
+      <div class="row g-4 text-center">
+        <div class="col-md-4">
+          <div class="p-4 rounded-4 border bg-light h-100">
+            <span class="badge bg-primary rounded-pill px-3 py-2 mb-3">Step 1</span>
+            <h5 class="fw-bold">Teacher Logs In</h5>
+            <p class="small text-muted mb-0">Select department, semester, subject, and date. All students load automatically with Present/Absent toggles.</p>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="p-4 rounded-4 border bg-light h-100">
+            <span class="badge bg-primary rounded-pill px-3 py-2 mb-3">Step 2</span>
+            <h5 class="fw-bold">Percentages Auto-Update</h5>
+            <p class="small text-muted mb-0">Every save or correction updates SQLite permanently and recalculates percentages across all reports.</p>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="p-4 rounded-4 border bg-light h-100">
+            <span class="badge bg-primary rounded-pill px-3 py-2 mb-3">Step 3</span>
+            <h5 class="fw-bold">Students Track Progress</h5>
+            <p class="small text-muted mb-0">Students sign in with USN to view overall standing, subject percentages, 75% alerts, and daily logs.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="site-footer mt-auto">
+    <div class="container d-flex flex-column flex-md-row justify-content-between align-items-center gap-2 small">
+      <span class="fw-semibold text-dark">STUDENT ATTENDANCE MANAGEMENT SYSTEM</span>
+      <span>Flask &bull; SQLite &bull; Bootstrap 5 &bull; Chart.js</span>
+    </div>
+  </footer>
+
+  <script src="{{ url_for('static', filename='vendor/bootstrap.bundle.min.js') }}"></script>
+</body>
+</html>

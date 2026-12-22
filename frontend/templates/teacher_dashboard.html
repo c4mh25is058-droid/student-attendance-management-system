@@ -1,0 +1,831 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Teacher Dashboard - STUDENT ATTENDANCE MANAGEMENT SYSTEM</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='vendor/bootstrap.min.css') }}" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+</head>
+<body>
+  <div id="sidebarBackdrop" class="sidebar-backdrop"></div>
+
+  <div class="dashboard-shell">
+    <!-- Sidebar -->
+    <aside id="appSidebar" class="sidebar">
+      <div class="sidebar-brand">
+        <a href="/" class="d-flex align-items-center gap-2 text-white text-decoration-none">
+          <span class="brand-icon-box" style="width: 36px; height: 36px;">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <path d="M22 10v6M2 10l10-5 10 5-10 5z"/>
+              <path d="M6 12v5c3 3 9 3 12 0v-5"/>
+            </svg>
+          </span>
+          <div>
+            <div class="fw-bold small lh-sm">STUDENT ATTENDANCE</div>
+            <div class="text-white-50" style="font-size: 0.72rem;">Teacher Admin Portal</div>
+          </div>
+        </a>
+      </div>
+
+      <nav class="sidebar-nav">
+        <button class="sidebar-link active" data-section="overviewSection">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/>
+            <rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/>
+          </svg>
+          Overview
+        </button>
+
+        <button class="sidebar-link" data-section="studentsSection">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/>
+            <path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+          </svg>
+          Manage Students
+        </button>
+
+        <button class="sidebar-link" data-section="subjectsSection">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
+          </svg>
+          Subjects (7)
+        </button>
+
+        <button class="sidebar-link" data-section="attendanceSection">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
+          </svg>
+          Manage Attendance
+        </button>
+
+        <button class="sidebar-link" data-section="reportsSection">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/>
+            <line x1="6" y1="20" x2="6" y2="14"/>
+          </svg>
+          Attendance Reports
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="small text-white-50 mb-1">Signed in as</div>
+        <div id="sidebarTeacherName" class="fw-semibold small text-white text-truncate mb-2">Teacher</div>
+        <button id="sidebarLogoutBtn" class="btn btn-outline-light btn-sm w-100 fw-semibold">
+          Logout
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <div class="main-content">
+      <header class="topbar">
+        <div class="d-flex align-items-center gap-3">
+          <button id="sidebarToggleBtn" class="btn btn-outline-primary btn-sm d-lg-none" aria-label="Toggle Menu">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/>
+              <line x1="3" y1="18" x2="21" y2="18"/>
+            </svg>
+          </button>
+          <div>
+            <h5 id="pageHeading" class="mb-0 fw-bold text-dark">Dashboard Overview</h5>
+            <div class="small text-muted">STUDENT ATTENDANCE MANAGEMENT SYSTEM</div>
+          </div>
+        </div>
+        <div class="d-flex align-items-center gap-2">
+          <a href="/" class="btn btn-outline-secondary btn-sm d-none d-md-inline-block">Home</a>
+          <span id="topbarTeacherBadge" class="badge bg-primary-subtle text-primary px-3 py-2 d-none d-sm-inline-block"></span>
+          <button id="topbarLogoutBtn" class="btn btn-outline-danger btn-sm fw-semibold">Logout</button>
+        </div>
+      </header>
+
+      <main class="page-body">
+        <!-- SECTION 1: OVERVIEW -->
+        <section id="overviewSection" class="dashboard-section active">
+          <!-- Quick Action Strip -->
+          <div class="panel-card mb-4 no-print">
+            <div class="panel-body d-flex flex-wrap justify-content-between align-items-center gap-2 py-2 px-3">
+              <span class="small fw-semibold text-muted">QUICK ACCESS:</span>
+              <div class="d-flex flex-wrap gap-2">
+                <button class="btn btn-sm btn-primary fw-semibold" onclick="switchSection('attendanceSection')">
+                  Mark / Update Attendance
+                </button>
+                <button class="btn btn-sm btn-outline-primary fw-semibold" onclick="switchSection('studentsSection'); openAddStudentModal();">
+                  + Add Student
+                </button>
+                <button class="btn btn-sm btn-outline-primary fw-semibold" onclick="switchSection('subjectsSection')">
+                  View All Subjects
+                </button>
+                <button class="btn btn-sm btn-outline-primary fw-semibold" onclick="switchSection('reportsSection')">
+                  View Full Reports
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="row g-3 mb-4">
+            <div class="col-6 col-md-4 col-xl">
+              <div class="kpi-card">
+                <div class="d-flex justify-content-between align-items-start">
+                  <div>
+                    <div class="kpi-label">Total Students</div>
+                    <div id="kpiTotalStudents" class="kpi-value">0</div>
+                  </div>
+                  <span class="kpi-icon">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/>
+                    </svg>
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <div class="col-6 col-md-4 col-xl">
+              <div class="kpi-card">
+                <div class="d-flex justify-content-between align-items-start">
+                  <div>
+                    <div class="kpi-label">Classes Conducted</div>
+                    <div id="kpiTotalClasses" class="kpi-value">0</div>
+                  </div>
+                  <span class="kpi-icon">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <rect x="3" y="4" width="18" height="18" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/>
+                    </svg>
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <div class="col-12 col-md-4 col-xl">
+              <div class="kpi-card">
+                <div class="d-flex justify-content-between align-items-start">
+                  <div>
+                    <div class="kpi-label">Overall Attendance</div>
+                    <div id="kpiOverallPct" class="kpi-value">0%</div>
+                  </div>
+                  <span class="kpi-icon">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
+                    </svg>
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <div class="col-6 col-md-6 col-xl">
+              <div class="kpi-card">
+                <div class="d-flex justify-content-between align-items-start">
+                  <div>
+                    <div class="kpi-label">Present Today</div>
+                    <div id="kpiPresentToday" class="kpi-value text-success">0</div>
+                  </div>
+                  <span class="kpi-icon bg-success-subtle text-success">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <polyline points="20 6 9 17 4 12"/>
+                    </svg>
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <div class="col-6 col-md-6 col-xl">
+              <div class="kpi-card">
+                <div class="d-flex justify-content-between align-items-start">
+                  <div>
+                    <div class="kpi-label">Absent Today</div>
+                    <div id="kpiAbsentToday" class="kpi-value text-danger">0</div>
+                  </div>
+                  <span class="kpi-icon bg-danger-subtle text-danger">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+                    </svg>
+                  </span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="row g-4 mb-4">
+            <div class="col-lg-6">
+              <div class="panel-card h-100">
+                <div class="panel-header">
+                  <h6 class="fw-bold mb-0">Daily Attendance Trend</h6>
+                  <span class="small text-muted">Recent class dates</span>
+                </div>
+                <div class="panel-body">
+                  <div class="chart-container">
+                    <canvas id="overviewTrendChart"></canvas>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="col-lg-6">
+              <div class="panel-card h-100">
+                <div class="panel-header">
+                  <h6 class="fw-bold mb-0">Subject-Wise Attendance %</h6>
+                  <span class="small text-muted">All active subjects</span>
+                </div>
+                <div class="panel-body">
+                  <div class="chart-container">
+                    <canvas id="overviewSubjectChart"></canvas>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="row g-4">
+            <div class="col-lg-6">
+              <div class="panel-card h-100">
+                <div class="panel-header">
+                  <div>
+                    <h6 class="fw-bold mb-0">Students Below 75% Attendance</h6>
+                    <span class="small text-muted">Requires attention or follow-up</span>
+                  </div>
+                </div>
+                <div class="table-responsive">
+                  <table class="table table-hover mb-0">
+                    <thead>
+                      <tr>
+                        <th>USN</th>
+                        <th>Name</th>
+                        <th>Attended</th>
+                        <th>%</th>
+                        <th class="text-end">Action</th>
+                      </tr>
+                    </thead>
+                    <tbody id="lowAttendanceTableBody"></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+
+            <div class="col-lg-6">
+              <div class="panel-card h-100">
+                <div class="panel-header">
+                  <div>
+                    <h6 class="fw-bold mb-0">Recent Attendance Sessions</h6>
+                    <span class="small text-muted">Click Edit to update any recorded class</span>
+                  </div>
+                </div>
+                <div class="table-responsive">
+                  <table class="table table-hover mb-0">
+                    <thead>
+                      <tr>
+                        <th>Date</th>
+                        <th>Subject</th>
+                        <th>Present / Total</th>
+                        <th class="text-end">Action</th>
+                      </tr>
+                    </thead>
+                    <tbody id="recentSessionsTableBody"></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- SECTION 2: MANAGE STUDENTS -->
+        <section id="studentsSection" class="dashboard-section">
+          <div class="panel-card mb-4">
+            <div class="panel-header">
+              <div>
+                <h6 class="fw-bold mb-0">Registered Students</h6>
+                <span class="small text-muted">Add, edit, search, filter, and delete student accounts</span>
+              </div>
+              <button id="openAddStudentBtn" class="btn btn-primary fw-semibold">
+                + Add New Student
+              </button>
+            </div>
+            <div class="panel-body border-bottom bg-light bg-opacity-50">
+              <div class="row g-2">
+                <div class="col-md-5">
+                  <input
+                    type="text"
+                    id="studentSearchInput"
+                    class="form-control"
+                    placeholder="Search by student name, USN, or email..."
+                  />
+                </div>
+                <div class="col-md-3">
+                  <select id="studentDeptFilter" class="form-select">
+                    <option value="">All Departments</option>
+                  </select>
+                </div>
+                <div class="col-md-2">
+                  <select id="studentSemFilter" class="form-select">
+                    <option value="">All Semesters</option>
+                  </select>
+                </div>
+                <div class="col-md-2 d-grid">
+                  <button id="resetStudentFiltersBtn" class="btn btn-outline-secondary">Reset</button>
+                </div>
+              </div>
+            </div>
+            <div class="table-responsive">
+              <table class="table table-hover mb-0">
+                <thead>
+                  <tr>
+                    <th>USN / ID</th>
+                    <th>Name</th>
+                    <th>Email</th>
+                    <th>Department</th>
+                    <th>Semester</th>
+                    <th>Overall Attendance</th>
+                    <th class="text-end">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="studentsTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- SECTION 3: SUBJECTS -->
+        <section id="subjectsSection" class="dashboard-section">
+          <div class="panel-card mb-4">
+            <div class="panel-header">
+              <div>
+                <h6 class="fw-bold mb-0">Course Subjects</h6>
+                <span id="subjectsCountHint" class="small text-muted">All configured subjects across departments</span>
+              </div>
+              <button id="openAddSubjectBtn" class="btn btn-primary fw-semibold">
+                + Add Subject
+              </button>
+            </div>
+            <div class="table-responsive">
+              <table class="table table-hover mb-0">
+                <thead>
+                  <tr>
+                    <th>Subject Code</th>
+                    <th>Subject Name</th>
+                    <th>Department</th>
+                    <th>Semester</th>
+                    <th class="text-end">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="subjectsTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- SECTION 4: MANAGE ATTENDANCE -->
+        <section id="attendanceSection" class="dashboard-section">
+          <div class="panel-card mb-4">
+            <div class="panel-header">
+              <div>
+                <h6 class="fw-bold mb-0">Mark &amp; Update Attendance</h6>
+                <span class="small text-muted">Roster updates automatically when you change department, semester, subject, or date</span>
+              </div>
+            </div>
+            <div class="panel-body">
+              <div class="row g-3 align-items-end">
+                <div class="col-sm-6 col-lg-3">
+                  <label class="form-label small fw-semibold">Department</label>
+                  <select id="attDeptSelect" class="form-select"></select>
+                </div>
+                <div class="col-sm-6 col-lg-2">
+                  <label class="form-label small fw-semibold">Semester</label>
+                  <select id="attSemSelect" class="form-select"></select>
+                </div>
+                <div class="col-sm-6 col-lg-3">
+                  <label class="form-label small fw-semibold">Subject</label>
+                  <select id="attSubjectSelect" class="form-select"></select>
+                </div>
+                <div class="col-sm-6 col-lg-2">
+                  <label class="form-label small fw-semibold">Date</label>
+                  <input type="date" id="attDateInput" class="form-control" />
+                </div>
+                <div class="col-lg-2 d-grid">
+                  <button id="loadAttendanceBtn" class="btn btn-primary fw-semibold">Reload Roster</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div id="attendanceSheetCard" class="panel-card d-none">
+            <div class="panel-header">
+              <div>
+                <h6 id="attendanceSheetTitle" class="fw-bold mb-0">Class Roster</h6>
+                <div id="attendanceSessionNote" class="small text-muted mt-1"></div>
+              </div>
+              <div class="d-flex flex-wrap gap-2 align-items-center">
+                <span id="attendanceLiveSummary" class="badge bg-primary-subtle text-primary px-3 py-2"></span>
+                <button type="button" id="markAllPresentBtn" class="btn btn-sm btn-outline-success fw-semibold">All Present</button>
+                <button type="button" id="markAllAbsentBtn" class="btn btn-sm btn-outline-danger fw-semibold">All Absent</button>
+              </div>
+            </div>
+
+            <div id="duplicateWarningBanner" class="alert alert-info rounded-0 mb-0 d-none small">
+              <strong>Existing Attendance Detected:</strong> Attendance has already been recorded for this subject and date.
+              Modify any student's status below and click <strong>Update Attendance</strong> to save corrections without creating duplicates.
+            </div>
+
+            <div class="table-responsive">
+              <table class="table table-hover mb-0">
+                <thead>
+                  <tr>
+                    <th>#</th>
+                    <th>USN / Student ID</th>
+                    <th>Student Name</th>
+                    <th>Email</th>
+                    <th class="text-end">Status</th>
+                  </tr>
+                </thead>
+                <tbody id="attendanceStudentsBody"></tbody>
+              </table>
+            </div>
+
+            <div class="panel-body border-top d-flex justify-content-between align-items-center flex-wrap gap-2">
+              <div class="small text-muted">
+                Attendance Percentage Formula: <code>(Present Classes / Total Classes) &times; 100</code> updates automatically on save.
+              </div>
+              <button id="submitAttendanceBtn" class="btn btn-primary px-4 fw-semibold">Save Attendance</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- SECTION 5: ATTENDANCE REPORTS -->
+        <section id="reportsSection" class="dashboard-section">
+          <div class="panel-card mb-4 no-print">
+            <div class="panel-body d-flex flex-wrap justify-content-between align-items-center gap-3">
+              <ul class="nav nav-pills gap-2" id="reportTypeTabs">
+                <li class="nav-item">
+                  <button class="nav-link active" data-report="subject">Subject-wise</button>
+                </li>
+                <li class="nav-item">
+                  <button class="nav-link" data-report="student">Individual Student</button>
+                </li>
+                <li class="nav-item">
+                  <button class="nav-link" data-report="daily">Daily Report</button>
+                </li>
+                <li class="nav-item">
+                  <button class="nav-link" data-report="monthly">Monthly Report</button>
+                </li>
+              </ul>
+
+              <div class="d-flex gap-2">
+                <button id="exportCsvBtn" class="btn btn-outline-primary btn-sm fw-semibold">
+                  Export CSV
+                </button>
+                <button id="printReportBtn" class="btn btn-outline-secondary btn-sm fw-semibold">
+                  Print Report
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Subject-wise Report View -->
+          <div id="reportSubjectPane" class="report-pane">
+            <div class="panel-card mb-4 no-print">
+              <div class="panel-body row g-2 align-items-end">
+                <div class="col-md-4">
+                  <label class="form-label small fw-semibold">Department</label>
+                  <select id="repSubDept" class="form-select"><option value="">All Departments</option></select>
+                </div>
+                <div class="col-md-4">
+                  <label class="form-label small fw-semibold">Semester</label>
+                  <select id="repSubSem" class="form-select"><option value="">All Semesters</option></select>
+                </div>
+                <div class="col-md-4 d-grid">
+                  <button id="loadSubjectReportBtn" class="btn btn-primary fw-semibold">Apply Filter</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="panel-card mb-4">
+              <div class="panel-header">
+                <h6 class="fw-bold mb-0">Subject-Wise Attendance Chart</h6>
+              </div>
+              <div class="panel-body">
+                <div class="chart-container">
+                  <canvas id="reportSubjectChart"></canvas>
+                </div>
+              </div>
+            </div>
+
+            <div class="panel-card">
+              <div class="panel-header">
+                <h6 class="fw-bold mb-0">Subject-Wise Attendance Summary</h6>
+              </div>
+              <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                  <thead>
+                    <tr>
+                      <th>Subject Code</th>
+                      <th>Subject Name</th>
+                      <th>Dept / Sem</th>
+                      <th>Classes Conducted</th>
+                      <th>Present Marks</th>
+                      <th>Absent Marks</th>
+                      <th>Attendance %</th>
+                    </tr>
+                  </thead>
+                  <tbody id="reportSubjectBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- Individual Student Report View -->
+          <div id="reportStudentPane" class="report-pane d-none">
+            <div class="panel-card mb-4 no-print">
+              <div class="panel-body row g-2 align-items-end">
+                <div class="col-md-8">
+                  <label class="form-label small fw-semibold">Select Student</label>
+                  <select id="repStudentSelect" class="form-select"></select>
+                </div>
+                <div class="col-md-4 d-grid">
+                  <button id="loadStudentReportBtn" class="btn btn-primary fw-semibold">Load Student Report</button>
+                </div>
+              </div>
+            </div>
+
+            <div id="repStudentContent" class="d-none">
+              <div class="panel-card mb-4">
+                <div class="panel-body d-flex flex-wrap justify-content-between align-items-center gap-3">
+                  <div>
+                    <h5 id="repStuName" class="fw-bold mb-1"></h5>
+                    <div id="repStuMeta" class="text-muted small"></div>
+                  </div>
+                  <div class="text-end">
+                    <div class="small text-muted fw-semibold">OVERALL ATTENDANCE</div>
+                    <div id="repStuPctBadge" class="fs-4 fw-bold"></div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="row g-4 mb-4">
+                <div class="col-lg-5">
+                  <div class="panel-card h-100">
+                    <div class="panel-header"><h6 class="fw-bold mb-0">Subject Attendance %</h6></div>
+                    <div class="panel-body">
+                      <div class="chart-container"><canvas id="reportStudentChart"></canvas></div>
+                    </div>
+                  </div>
+                </div>
+                <div class="col-lg-7">
+                  <div class="panel-card h-100">
+                    <div class="panel-header"><h6 class="fw-bold mb-0">Subject-Wise Breakdown</h6></div>
+                    <div class="table-responsive">
+                      <table class="table table-hover mb-0">
+                        <thead>
+                          <tr>
+                            <th>Subject</th>
+                            <th>Total</th>
+                            <th>Present</th>
+                            <th>Absent</th>
+                            <th>Percentage</th>
+                          </tr>
+                        </thead>
+                        <tbody id="repStuSubjectsBody"></tbody>
+                      </table>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="panel-card">
+                <div class="panel-header"><h6 class="fw-bold mb-0">Attendance Records History</h6></div>
+                <div class="table-responsive">
+                  <table class="table table-hover mb-0">
+                    <thead>
+                      <tr>
+                        <th>Date</th>
+                        <th>Subject Code</th>
+                        <th>Subject Name</th>
+                        <th>Status</th>
+                      </tr>
+                    </thead>
+                    <tbody id="repStuHistoryBody"></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Daily Report View -->
+          <div id="reportDailyPane" class="report-pane d-none">
+            <div class="panel-card mb-4 no-print">
+              <div class="panel-body row g-2 align-items-end">
+                <div class="col-md-3">
+                  <label class="form-label small fw-semibold">Date</label>
+                  <input type="date" id="repDailyDate" class="form-control" />
+                </div>
+                <div class="col-md-3">
+                  <label class="form-label small fw-semibold">Department</label>
+                  <select id="repDailyDept" class="form-select"><option value="">All Departments</option></select>
+                </div>
+                <div class="col-md-2">
+                  <label class="form-label small fw-semibold">Semester</label>
+                  <select id="repDailySem" class="form-select"><option value="">All Semesters</option></select>
+                </div>
+                <div class="col-md-2">
+                  <label class="form-label small fw-semibold">Subject</label>
+                  <select id="repDailySubject" class="form-select"><option value="">All Subjects</option></select>
+                </div>
+                <div class="col-md-2 d-grid">
+                  <button id="loadDailyReportBtn" class="btn btn-primary fw-semibold">View Daily</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="panel-card">
+              <div class="panel-header">
+                <h6 class="fw-bold mb-0">Daily Attendance Records</h6>
+                <span id="repDailySummary" class="badge bg-primary-subtle text-primary px-3 py-2"></span>
+              </div>
+              <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                  <thead>
+                    <tr>
+                      <th>Date</th>
+                      <th>USN</th>
+                      <th>Student Name</th>
+                      <th>Dept / Sem</th>
+                      <th>Subject</th>
+                      <th>Status</th>
+                    </tr>
+                  </thead>
+                  <tbody id="repDailyBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- Monthly Report View -->
+          <div id="reportMonthlyPane" class="report-pane d-none">
+            <div class="panel-card mb-4 no-print">
+              <div class="panel-body row g-2 align-items-end">
+                <div class="col-md-3">
+                  <label class="form-label small fw-semibold">Month</label>
+                  <input type="month" id="repMonthlyMonth" class="form-control" />
+                </div>
+                <div class="col-md-3">
+                  <label class="form-label small fw-semibold">Department</label>
+                  <select id="repMonthlyDept" class="form-select"><option value="">All Departments</option></select>
+                </div>
+                <div class="col-md-2">
+                  <label class="form-label small fw-semibold">Semester</label>
+                  <select id="repMonthlySem" class="form-select"><option value="">All Semesters</option></select>
+                </div>
+                <div class="col-md-2">
+                  <label class="form-label small fw-semibold">Subject</label>
+                  <select id="repMonthlySubject" class="form-select"><option value="">All Subjects</option></select>
+                </div>
+                <div class="col-md-2 d-grid">
+                  <button id="loadMonthlyReportBtn" class="btn btn-primary fw-semibold">View Monthly</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="panel-card mb-4">
+              <div class="panel-header"><h6 class="fw-bold mb-0">Monthly Daily Attendance Trend</h6></div>
+              <div class="panel-body">
+                <div class="chart-container"><canvas id="reportMonthlyChart"></canvas></div>
+              </div>
+            </div>
+
+            <div class="panel-card">
+              <div class="panel-header"><h6 class="fw-bold mb-0">Monthly Student Summary</h6></div>
+              <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                  <thead>
+                    <tr>
+                      <th>USN</th>
+                      <th>Student Name</th>
+                      <th>Dept / Sem</th>
+                      <th>Total Classes</th>
+                      <th>Present</th>
+                      <th>Absent</th>
+                      <th>Attendance %</th>
+                    </tr>
+                  </thead>
+                  <tbody id="repMonthlyBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Add / Edit Student Modal -->
+  <div class="modal fade" id="studentFormModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content border-0 shadow">
+        <div class="modal-header bg-primary text-white">
+          <h5 id="studentModalTitle" class="modal-title fw-bold">Add New Student</h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+        <form id="studentModalForm">
+          <div class="modal-body">
+            <input type="hidden" id="stuModalId" />
+            <div class="mb-3">
+              <label class="form-label small fw-semibold">Full Name</label>
+              <input type="text" id="stuModalName" class="form-control" required placeholder="e.g. Aarav Patel" />
+            </div>
+            <div class="row g-3 mb-3">
+              <div class="col-md-6">
+                <label class="form-label small fw-semibold">USN / Student ID</label>
+                <input type="text" id="stuModalUsn" class="form-control text-uppercase" required placeholder="e.g. 1CS23CS015" />
+              </div>
+              <div class="col-md-6">
+                <label class="form-label small fw-semibold">Email Address</label>
+                <input type="email" id="stuModalEmail" class="form-control" required placeholder="student@college.edu" />
+              </div>
+            </div>
+            <div class="row g-3 mb-3">
+              <div class="col-md-6">
+                <label class="form-label small fw-semibold">Department</label>
+                <select id="stuModalDept" class="form-select" required></select>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label small fw-semibold">Semester</label>
+                <select id="stuModalSem" class="form-select" required></select>
+              </div>
+            </div>
+            <div class="mb-1">
+              <label class="form-label small fw-semibold">
+                Password <span id="stuPasswordHint" class="text-muted fw-normal">(min 6 chars)</span>
+              </label>
+              <input type="password" id="stuModalPassword" class="form-control" placeholder="Enter student login password" />
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+            <button type="submit" id="stuModalSaveBtn" class="btn btn-primary fw-semibold">Save Student</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add Subject Modal -->
+  <div class="modal fade" id="subjectFormModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content border-0 shadow">
+        <div class="modal-header bg-primary text-white">
+          <h5 class="modal-title fw-bold">Add New Subject</h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+        <form id="subjectModalForm">
+          <div class="modal-body">
+            <div class="mb-3">
+              <label class="form-label small fw-semibold">Subject Code</label>
+              <input type="text" id="subModalCode" class="form-control text-uppercase" required placeholder="e.g. CS505" />
+            </div>
+            <div class="mb-3">
+              <label class="form-label small fw-semibold">Subject Name</label>
+              <input type="text" id="subModalName" class="form-control" required placeholder="e.g. Machine Learning" />
+            </div>
+            <div class="row g-3">
+              <div class="col-md-6">
+                <label class="form-label small fw-semibold">Department</label>
+                <select id="subModalDept" class="form-select" required></select>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label small fw-semibold">Semester</label>
+                <select id="subModalSem" class="form-select" required></select>
+              </div>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+            <button type="submit" class="btn btn-primary fw-semibold">Add Subject</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Delete Confirmation Modal -->
+  <div class="modal fade" id="deleteConfirmModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-sm">
+      <div class="modal-content border-0 shadow">
+        <div class="modal-header bg-danger text-white">
+          <h6 class="modal-title fw-bold">Confirm Delete</h6>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <p class="mb-1">Are you sure you want to delete <strong id="deleteTargetName"></strong>?</p>
+          <p class="small text-muted mb-0">All related attendance records will also be removed permanently.</p>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal">Cancel</button>
+          <button type="button" id="confirmDeleteBtn" class="btn btn-danger btn-sm fw-semibold">Delete</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="{{ url_for('static', filename='vendor/bootstrap.bundle.min.js') }}"></script>
+  <script src="{{ url_for('static', filename='vendor/chart.umd.min.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/common.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/teacher.js') }}"></script>
+</body>
+</html>

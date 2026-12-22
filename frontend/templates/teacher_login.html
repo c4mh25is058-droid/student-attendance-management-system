@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Teacher Login - STUDENT ATTENDANCE MANAGEMENT SYSTEM</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='vendor/bootstrap.min.css') }}" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+</head>
+<body class="auth-page">
+  <nav class="navbar brand-navbar py-3">
+    <div class="container d-flex justify-content-between align-items-center">
+      <a class="brand-logo-wrap" href="/">
+        <span class="brand-icon-box" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path d="M22 10v6M2 10l10-5 10 5-10 5z"/>
+            <path d="M6 12v5c3 3 9 3 12 0v-5"/>
+          </svg>
+        </span>
+        <span class="d-none d-sm-inline">STUDENT ATTENDANCE MANAGEMENT SYSTEM</span>
+        <span class="d-inline d-sm-none">SAMS</span>
+      </a>
+      <div class="d-flex gap-2">
+        <a href="/" class="btn btn-outline-secondary btn-sm fw-semibold">Home</a>
+        <a href="{{ url_for('pages.student_login') }}" class="btn btn-outline-primary btn-sm fw-semibold">Student Login</a>
+      </div>
+    </div>
+  </nav>
+
+  <main class="flex-grow-1 d-flex align-items-center justify-content-center p-3 p-md-4">
+    <div class="auth-card">
+      <div class="text-center mb-4">
+        <div class="brand-icon-box mx-auto mb-3" style="width: 52px; height: 52px;">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+          </svg>
+        </div>
+        <h3 class="fw-bold text-dark mb-1">Teacher Login</h3>
+        <p class="text-muted small mb-0">Sign in to manage students, attendance, and reports</p>
+      </div>
+
+      <div id="loginAlert" class="alert alert-danger d-none small" role="alert"></div>
+
+      <form id="teacherLoginForm" novalidate>
+        <div class="mb-3">
+          <label for="identifier" class="form-label fw-semibold small">Username or Email</label>
+          <input
+            type="text"
+            class="form-control form-control-lg fs-6"
+            id="identifier"
+            name="identifier"
+            placeholder="e.g. teacher1 or teacher@college.edu"
+            required
+          />
+        </div>
+        <div class="mb-3">
+          <label for="password" class="form-label fw-semibold small">Password</label>
+          <input
+            type="password"
+            class="form-control form-control-lg fs-6"
+            id="password"
+            name="password"
+            placeholder="Enter your password"
+            required
+          />
+        </div>
+        <button type="submit" id="loginBtn" class="btn btn-primary w-100 py-2 fw-semibold">
+          Login to Teacher Portal
+        </button>
+      </form>
+
+      <div class="demo-box mt-4">
+        <div class="d-flex justify-content-between align-items-center mb-1">
+          <strong class="text-primary">Demo Teacher Account</strong>
+          <button type="button" id="fillDemoBtn" class="btn btn-sm btn-outline-primary py-0 px-2">
+            Auto-fill
+          </button>
+        </div>
+        <div class="text-muted">Username: <code>teacher1</code> or <code>teacher@college.edu</code></div>
+        <div class="text-muted">Password: <code>Password123</code></div>
+      </div>
+    </div>
+  </main>
+
+  <script src="{{ url_for('static', filename='js/common.js') }}"></script>
+  <script>
+    document.getElementById("fillDemoBtn").addEventListener("click", () => {
+      document.getElementById("identifier").value = "teacher1";
+      document.getElementById("password").value = "Password123";
+    });
+
+    document.getElementById("teacherLoginForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const alertEl = document.getElementById("loginAlert");
+      const btn = document.getElementById("loginBtn");
+      alertEl.classList.add("d-none");
+
+      const identifier = document.getElementById("identifier").value.trim();
+      const password = document.getElementById("password").value;
+
+      if (!identifier || !password) {
+        alertEl.textContent = "Please enter your username/email and password.";
+        alertEl.classList.remove("d-none");
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = "Signing in...";
+      try {
+        const res = await apiRequest("/api/auth/teacher/login", {
+          method: "POST",
+          body: JSON.stringify({ identifier, password }),
+        });
+        window.location.href = res.redirect || "/teacher/dashboard";
+      } catch (err) {
+        alertEl.textContent = err.message || "Invalid credentials.";
+        alertEl.classList.remove("d-none");
+        btn.disabled = false;
+        btn.textContent = "Login to Teacher Portal";
+      }
+    });
+  </script>
+</body>
+</html>

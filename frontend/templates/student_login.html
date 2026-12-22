@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Student Login - STUDENT ATTENDANCE MANAGEMENT SYSTEM</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='vendor/bootstrap.min.css') }}" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+</head>
+<body class="auth-page">
+  <nav class="navbar brand-navbar py-3">
+    <div class="container d-flex justify-content-between align-items-center">
+      <a class="brand-logo-wrap" href="/">
+        <span class="brand-icon-box" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path d="M22 10v6M2 10l10-5 10 5-10 5z"/>
+            <path d="M6 12v5c3 3 9 3 12 0v-5"/>
+          </svg>
+        </span>
+        <span class="d-none d-sm-inline">STUDENT ATTENDANCE MANAGEMENT SYSTEM</span>
+        <span class="d-inline d-sm-none">SAMS</span>
+      </a>
+      <div class="d-flex gap-2">
+        <a href="/" class="btn btn-outline-secondary btn-sm fw-semibold">Home</a>
+        <a href="{{ url_for('pages.teacher_login') }}" class="btn btn-outline-primary btn-sm fw-semibold">Teacher Login</a>
+      </div>
+    </div>
+  </nav>
+
+  <main class="flex-grow-1 d-flex align-items-center justify-content-center p-3 p-md-4">
+    <div class="auth-card">
+      <div class="text-center mb-4">
+        <div class="brand-icon-box mx-auto mb-3" style="width: 52px; height: 52px;">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>
+          </svg>
+        </div>
+        <h3 class="fw-bold text-dark mb-1">Student Login</h3>
+        <p class="text-muted small mb-0">View your personal attendance percentage and class records</p>
+      </div>
+
+      <div id="loginAlert" class="alert alert-danger d-none small" role="alert"></div>
+
+      <form id="studentLoginForm" novalidate>
+        <div class="mb-3">
+          <label for="usn" class="form-label fw-semibold small">USN / Student ID</label>
+          <input
+            type="text"
+            class="form-control form-control-lg fs-6 text-uppercase"
+            id="usn"
+            name="usn"
+            placeholder="e.g. 1CS23CS001"
+            required
+          />
+        </div>
+        <div class="mb-3">
+          <label for="password" class="form-label fw-semibold small">Password</label>
+          <input
+            type="password"
+            class="form-control form-control-lg fs-6"
+            id="password"
+            name="password"
+            placeholder="Enter your password"
+            required
+          />
+        </div>
+        <button type="submit" id="loginBtn" class="btn btn-primary w-100 py-2 fw-semibold">
+          Login to Student Portal
+        </button>
+      </form>
+
+      <div class="demo-box mt-4">
+        <div class="d-flex justify-content-between align-items-center mb-1">
+          <strong class="text-primary">Demo Student Accounts</strong>
+          <div class="d-flex gap-1">
+            <button type="button" id="fillHighBtn" class="btn btn-sm btn-outline-success py-0 px-2">
+              &ge;75% Demo
+            </button>
+            <button type="button" id="fillLowBtn" class="btn btn-sm btn-outline-danger py-0 px-2">
+              &lt;75% Demo
+            </button>
+          </div>
+        </div>
+        <div class="text-muted">USN (&ge;75%): <code>1CS23CS001</code> &bull; USN (&lt;75%): <code>1CS23CS002</code></div>
+        <div class="text-muted">Password: <code>Student123</code></div>
+      </div>
+    </div>
+  </main>
+
+  <script src="{{ url_for('static', filename='js/common.js') }}"></script>
+  <script>
+    document.getElementById("fillHighBtn").addEventListener("click", () => {
+      document.getElementById("usn").value = "1CS23CS001";
+      document.getElementById("password").value = "Student123";
+    });
+    document.getElementById("fillLowBtn").addEventListener("click", () => {
+      document.getElementById("usn").value = "1CS23CS002";
+      document.getElementById("password").value = "Student123";
+    });
+
+    document.getElementById("studentLoginForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const alertEl = document.getElementById("loginAlert");
+      const btn = document.getElementById("loginBtn");
+      alertEl.classList.add("d-none");
+
+      const usn = document.getElementById("usn").value.trim().toUpperCase();
+      const password = document.getElementById("password").value;
+
+      if (!usn || !password) {
+        alertEl.textContent = "Please enter your USN/Student ID and password.";
+        alertEl.classList.remove("d-none");
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = "Signing in...";
+      try {
+        const res = await apiRequest("/api/auth/student/login", {
+          method: "POST",
+          body: JSON.stringify({ usn, password }),
+        });
+        window.location.href = res.redirect || "/student/dashboard";
+      } catch (err) {
+        alertEl.textContent = err.message || "Invalid USN or password.";
+        alertEl.classList.remove("d-none");
+        btn.disabled = false;
+        btn.textContent = "Login to Student Portal";
+      }
+    });
+  </script>
+</body>
+</html>

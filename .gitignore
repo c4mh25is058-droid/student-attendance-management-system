@@ -1,0 +1,7 @@
+.venv/
+__pycache__/
+*.pyc
+.flask_secret
+database/*.db
+.pytest_cache/
+.idea/

@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Student Dashboard - STUDENT ATTENDANCE MANAGEMENT SYSTEM</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='vendor/bootstrap.min.css') }}" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+</head>
+<body>
+  <div id="sidebarBackdrop" class="sidebar-backdrop"></div>
+
+  <div class="dashboard-shell">
+    <!-- Sidebar -->
+    <aside id="appSidebar" class="sidebar">
+      <div class="sidebar-brand">
+        <a href="/" class="d-flex align-items-center gap-2 text-white text-decoration-none">
+          <span class="brand-icon-box" style="width: 36px; height: 36px;">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <path d="M22 10v6M2 10l10-5 10 5-10 5z"/>
+              <path d="M6 12v5c3 3 9 3 12 0v-5"/>
+            </svg>
+          </span>
+          <div>
+            <div class="fw-bold small lh-sm">STUDENT ATTENDANCE</div>
+            <div class="text-white-50" style="font-size: 0.72rem;">Student Portal</div>
+          </div>
+        </a>
+      </div>
+
+      <nav class="sidebar-nav">
+        <button class="sidebar-link active" data-target="top">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/>
+            <rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/>
+          </svg>
+          Dashboard Overview
+        </button>
+
+        <button class="sidebar-link" data-target="stuSubjectsCard">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/>
+            <line x1="6" y1="20" x2="6" y2="14"/>
+          </svg>
+          Subject-Wise Attendance
+        </button>
+
+        <button class="sidebar-link" data-target="stuHistoryCard">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/>
+            <line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>
+          </svg>
+          Attendance History
+        </button>
+
+        <button class="sidebar-link" data-target="stuProfileCard">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>
+          </svg>
+          Student Profile
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="small text-white-50 mb-1">Student USN</div>
+        <div id="sidebarStudentUsn" class="fw-semibold small text-white text-truncate mb-2">Loading...</div>
+        <button id="sidebarLogoutBtn" class="btn btn-outline-light btn-sm w-100 fw-semibold">
+          Logout
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <div class="main-content">
+      <header class="topbar">
+        <div class="d-flex align-items-center gap-3">
+          <button id="sidebarToggleBtn" class="btn btn-outline-primary btn-sm d-lg-none" aria-label="Toggle Menu">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/>
+              <line x1="3" y1="18" x2="21" y2="18"/>
+            </svg>
+          </button>
+          <div>
+            <h5 class="mb-0 fw-bold text-dark">Student Attendance Dashboard</h5>
+            <div class="small text-muted">STUDENT ATTENDANCE MANAGEMENT SYSTEM</div>
+          </div>
+        </div>
+        <div class="d-flex align-items-center gap-2">
+          <a href="/" class="btn btn-outline-secondary btn-sm d-none d-md-inline-block">Home</a>
+          <button id="printStudentReportBtn" class="btn btn-outline-primary btn-sm fw-semibold no-print">Print Summary</button>
+          <span id="topbarStudentBadge" class="badge bg-primary-subtle text-primary px-3 py-2 d-none d-sm-inline-block"></span>
+          <button id="topbarLogoutBtn" class="btn btn-outline-danger btn-sm fw-semibold">Logout</button>
+        </div>
+      </header>
+
+      <main class="page-body">
+        <!-- Attendance Warning / Good Standing Banner -->
+        <div id="attendanceStatusAlert" class="alert d-none mb-4 border-0 shadow-sm" role="alert"></div>
+
+        <!-- Student Profile & Overall Progress Card -->
+        <div id="stuProfileCard" class="panel-card mb-4">
+          <div class="panel-header">
+            <h6 class="fw-bold mb-0">Student Profile &amp; Overall Standing</h6>
+            <span class="badge bg-primary-subtle text-primary">Read-Only Student Portal</span>
+          </div>
+          <div class="panel-body">
+            <div class="row g-3 align-items-center">
+              <div class="col-lg-8">
+                <div class="row g-2">
+                  <div class="col-sm-6 col-md-4">
+                    <div class="p-2 px-3 rounded-3 bg-light border">
+                      <div class="small text-muted fw-semibold" style="font-size: 0.72rem;">NAME</div>
+                      <div id="profName" class="fw-bold text-dark">-</div>
+                    </div>
+                  </div>
+                  <div class="col-sm-6 col-md-4">
+                    <div class="p-2 px-3 rounded-3 bg-light border">
+                      <div class="small text-muted fw-semibold" style="font-size: 0.72rem;">USN / STUDENT ID</div>
+                      <div id="profUsn" class="fw-bold text-primary">-</div>
+                    </div>
+                  </div>
+                  <div class="col-sm-6 col-md-4">
+                    <div class="p-2 px-3 rounded-3 bg-light border">
+                      <div class="small text-muted fw-semibold" style="font-size: 0.72rem;">DEPARTMENT &amp; SEM</div>
+                      <div id="profDeptSem" class="fw-bold text-dark">-</div>
+                    </div>
+                  </div>
+                  <div class="col-12">
+                    <div class="p-2 px-3 rounded-3 bg-light border">
+                      <div class="small text-muted fw-semibold" style="font-size: 0.72rem;">EMAIL ADDRESS</div>
+                      <div id="profEmail" class="fw-medium text-dark">-</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="col-lg-4">
+                <div class="p-3 rounded-3 border bg-light h-100 d-flex flex-column justify-content-center">
+                  <div class="d-flex justify-content-between align-items-center mb-2">
+                    <span class="small fw-semibold text-muted">Overall Standing (Min 75%)</span>
+                    <span id="ovStatusPill" class="badge-status-green">0%</span>
+                  </div>
+                  <div class="att-progress mb-2">
+                    <div id="ovProgressBar" class="att-progress-bar-green h-100" style="width: 0%;"></div>
+                  </div>
+                  <div class="small text-muted">
+                    Green &ge; 75% &bull; Red &lt; 75%
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4 Overview KPI Cards -->
+        <div class="row g-3 mb-4">
+          <div class="col-6 col-lg-3">
+            <div class="kpi-card">
+              <div class="kpi-label">Total Classes Conducted</div>
+              <div id="stuKpiTotal" class="kpi-value">0</div>
+            </div>
+          </div>
+          <div class="col-6 col-lg-3">
+            <div class="kpi-card">
+              <div class="kpi-label">Total Classes Attended</div>
+              <div id="stuKpiPresent" class="kpi-value text-success">0</div>
+            </div>
+          </div>
+          <div class="col-6 col-lg-3">
+            <div class="kpi-card">
+              <div class="kpi-label">Total Classes Absent</div>
+              <div id="stuKpiAbsent" class="kpi-value text-danger">0</div>
+            </div>
+          </div>
+          <div class="col-6 col-lg-3">
+            <div class="kpi-card">
+              <div class="kpi-label">Attendance Percentage</div>
+              <div id="stuKpiPct" class="kpi-value">0%</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Subject-wise Table & Chart -->
+        <div id="stuSubjectsCard" class="row g-4 mb-4">
+          <div class="col-lg-7">
+            <div class="panel-card h-100">
+              <div class="panel-header">
+                <div>
+                  <h6 class="fw-bold mb-0">Subject-Wise Attendance</h6>
+                  <span class="small text-muted">Calculated live from classroom attendance records</span>
+                </div>
+              </div>
+              <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                  <thead>
+                    <tr>
+                      <th>Subject</th>
+                      <th>Total Classes</th>
+                      <th>Present</th>
+                      <th>Absent</th>
+                      <th>Attendance Percentage</th>
+                    </tr>
+                  </thead>
+                  <tbody id="studentSubjectsBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-lg-5">
+            <div class="panel-card h-100">
+              <div class="panel-header">
+                <h6 class="fw-bold mb-0">Subject Attendance Chart</h6>
+                <span class="small text-muted">Green &ge; 75% | Red &lt; 75%</span>
+              </div>
+              <div class="panel-body">
+                <div class="chart-container">
+                  <canvas id="studentSubjectChart"></canvas>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Daily Attendance History (Always visible on main page) -->
+        <div id="stuHistoryCard" class="panel-card">
+          <div class="panel-header">
+            <div>
+              <h6 class="fw-bold mb-0">Daily Attendance History</h6>
+              <span class="small text-muted">Filter your daily Present / Absent logs by subject or date</span>
+            </div>
+            <span id="stuHistorySummaryBadge" class="badge bg-primary-subtle text-primary px-3 py-2"></span>
+          </div>
+          <div class="panel-body border-bottom bg-light bg-opacity-50 no-print">
+            <div class="row g-2 align-items-end">
+              <div class="col-md-4">
+                <label class="form-label small fw-semibold">Filter by Subject</label>
+                <select id="histSubjectFilter" class="form-select">
+                  <option value="">All Subjects</option>
+                </select>
+              </div>
+              <div class="col-md-3">
+                <label class="form-label small fw-semibold">Exact Date</label>
+                <input type="date" id="histDateFilter" class="form-control" />
+              </div>
+              <div class="col-md-3 d-grid">
+                <button id="applyHistoryFilterBtn" class="btn btn-primary fw-semibold">Apply Filter</button>
+              </div>
+              <div class="col-md-2 d-grid">
+                <button id="resetHistoryFilterBtn" class="btn btn-outline-secondary">Reset</button>
+              </div>
+            </div>
+          </div>
+          <div class="table-responsive">
+            <table class="table table-hover mb-0">
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>Subject Code</th>
+                  <th>Subject Name</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="studentHistoryBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script src="{{ url_for('static', filename='vendor/bootstrap.bundle.min.js') }}"></script>
+  <script src="{{ url_for('static', filename='vendor/chart.umd.min.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/common.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/student.js') }}"></script>
+</body>
+</html>
